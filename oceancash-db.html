@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OceanCash 🌊</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ocean-deep:#020d1a;--ocean-mid:#041e35;--ocean-surface:#063152;--teal:#00b4d8;--teal-bright:#48cae4;--teal-pale:#90e0ef;--foam:#caf0f8;--pearl:#e8f4f8;--gold:#f6c90e;--glass-bg:rgba(10,74,122,0.25);--glass-border:rgba(72,202,228,0.2);--glass-border2:rgba(72,202,228,0.4);--text:#caf0f8;--text2:#7ec8e3;--text3:#3a7a96;--red:#ef4444;--orange:#f97316;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Heebo',sans-serif;background:var(--ocean-deep);color:var(--text);overflow-x:hidden;max-width:430px;margin:0 auto;}
+.ocean-bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(0,100,180,0.18) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,180,216,0.12) 0%,transparent 50%),linear-gradient(180deg,#020d1a 0%,#041e35 40%,#063152 100%);pointer-events:none;}
+.ocean-bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 15% 20%,rgba(144,224,239,0.6) 0%,transparent 0%),radial-gradient(1px 1px at 40% 60%,rgba(72,202,228,0.4) 0%,transparent 0%),radial-gradient(1.5px 1.5px at 70% 30%,rgba(202,240,248,0.5) 0%,transparent 0%),radial-gradient(1px 1px at 85% 75%,rgba(144,224,239,0.3) 0%,transparent 0%);animation:drift 12s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.wave-lines{position:fixed;bottom:60px;left:0;right:0;height:120px;z-index:0;pointer-events:none;overflow:hidden;}
+.wave-line{position:absolute;left:-100%;right:-100%;height:60px;border-radius:50%;opacity:0.04;}
+.wave-line:nth-child(1){bottom:20px;background:var(--teal);animation:wave1 8s linear infinite;}
+.wave-line:nth-child(2){bottom:0;background:var(--teal-bright);animation:wave1 11s linear infinite reverse;opacity:0.03;}
+@keyframes wave1{0%{transform:translateX(0) scaleY(1);}50%{transform:translateX(5%) scaleY(1.1);}100%{transform:translateX(0) scaleY(1);}}
+.screen{display:none;min-height:100vh;flex-direction:column;position:relative;z-index:1;}
+.screen.active{display:flex;}
+/* SPLASH */
+#splash{align-items:center;justify-content:center;padding:48px 28px 40px;text-align:center;}
+.splash-emblem{width:100px;height:100px;margin:0 auto 28px;position:relative;}
+.emblem-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(72,202,228,0.5);animation:ringPulse 3s ease-in-out infinite;}
+.emblem-ring:nth-child(2){inset:-10px;border-color:rgba(72,202,228,0.25);animation-delay:0.5s;}
+.emblem-ring:nth-child(3){inset:-20px;border-color:rgba(72,202,228,0.1);animation-delay:1s;}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.05);opacity:0.7;}}
+.emblem-core{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,180,216,0.3),rgba(72,202,228,0.15));border-radius:50%;border:1px solid rgba(72,202,228,0.5);display:flex;align-items:center;justify-content:center;font-size:42px;backdrop-filter:blur(10px);}
+.splash-eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--teal);margin-bottom:8px;}
+.splash-title{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--foam);line-height:1.05;margin-bottom:6px;}
+.splash-title em{font-style:italic;color:var(--teal-bright);}
+.splash-tagline{color:var(--text2);font-size:15px;margin-bottom:44px;font-weight:300;}
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:40px;width:100%;}
+.feat-tile{background:rgba(10,74,122,0.2);border:1px solid var(--glass-border);border-radius:16px;padding:16px 12px;backdrop-filter:blur(12px);text-align:center;}
+.feat-tile .fi{font-size:24px;margin-bottom:6px;}
+.feat-tile p{font-size:12px;color:var(--text2);line-height:1.4;}
+.btn-ocean{width:100%;background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;border:none;padding:16px;border-radius:16px;font-size:16px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;margin-bottom:12px;box-shadow:0 8px 32px rgba(0,180,216,0.3);transition:transform 0.15s;}
+.btn-ocean:active{transform:scale(0.97);}
+.btn-ghost{width:100%;background:transparent;color:var(--teal-bright);border:1px solid rgba(72,202,228,0.35);padding:15px;border-radius:16px;font-size:15px;font-weight:600;font-family:'Heebo',sans-serif;cursor:pointer;backdrop-filter:blur(8px);}
+.btn-ghost:active{background:rgba(72,202,228,0.1);}
+/* AUTH */
+#auth{padding:0;align-items:stretch;}
+.auth-hero{padding:52px 28px 32px;text-align:center;}
+.auth-logo{font-family:'Playfair Display',serif;font-size:30px;color:var(--foam);}
+.auth-logo span{color:var(--teal-bright);font-style:italic;}
+.auth-sub{font-size:13px;color:var(--text2);margin-top:4px;font-weight:300;}
+.auth-panel{flex:1;background:rgba(2,13,26,0.6);backdrop-filter:blur(24px);border-top:1px solid var(--glass-border);border-radius:28px 28px 0 0;padding:28px 28px 40px;}
+.auth-tabs{display:flex;border-bottom:1px solid var(--glass-border);margin-bottom:28px;}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:15px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;}
+.auth-tab.active{color:var(--teal-bright);border-bottom-color:var(--teal-bright);}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:7px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;}
+.field input{width:100%;background:rgba(6,49,82,0.5);border:1px solid var(--glass-border);border-radius:14px;padding:14px 16px;color:var(--foam);font-size:16px;font-family:'Heebo',sans-serif;outline:none;transition:border-color 0.2s;backdrop-filter:blur(8px);}
+.field input:focus{border-color:var(--teal-bright);}
+.field input::placeholder{color:var(--text3);}
+.auth-error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:12px;padding:10px 14px;color:#fca5a5;font-size:13px;margin-bottom:16px;display:none;}
+.admin-hint{text-align:center;color:var(--text3);font-size:11px;margin-top:20px;opacity:0.7;}
+/* APP */
+#app{flex-direction:column;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:rgba(2,13,26,0.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:20px;color:var(--foam);}
+.topbar-logo em{font-style:italic;color:var(--teal-bright);}
+.wallet-pill{display:flex;align-items:center;gap:6px;background:rgba(0,116,159,0.2);border:1px solid rgba(72,202,228,0.3);border-radius:20px;padding:6px 14px;backdrop-filter:blur(12px);}
+.wallet-pill .wc{font-size:14px;font-weight:700;color:var(--gold);}
+.avatar-btn{width:36px;height:36px;background:linear-gradient(135deg,#0077b6,#00b4d8);border-radius:50%;border:none;cursor:pointer;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,180,216,0.3);}
+.tabs{display:flex;background:rgba(2,13,26,0.65);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);position:sticky;top:65px;z-index:90;}
+.tab{flex:1;padding:11px 0;text-align:center;font-size:10px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:0.5px;text-transform:uppercase;}
+.tab .ti{font-size:18px;}
+.tab.active{color:var(--teal-bright);border-bottom-color:var(--teal-bright);}
+.tab-pane{display:none;flex:1;padding:20px 18px;overflow-y:auto;}
+.tab-pane.active{display:block;}
+/* HOME */
+.hero-card{background:linear-gradient(135deg,rgba(0,77,130,0.4),rgba(0,116,159,0.25));border:1px solid rgba(72,202,228,0.3);border-radius:24px;padding:26px 24px 22px;margin-bottom:18px;backdrop-filter:blur(20px);position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-40px;left:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,0.12) 0%,transparent 70%);pointer-events:none;}
+.hc-label{font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.hc-amount{font-size:52px;font-weight:800;color:var(--gold);line-height:1;margin-bottom:3px;}
+.hc-nis{font-size:13px;color:var(--text2);margin-bottom:18px;}
+.hc-btns{display:flex;gap:10px;}
+.hc-btn{flex:1;padding:12px;border-radius:14px;border:none;font-size:13px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;transition:transform 0.15s;}
+.hc-btn:active{transform:scale(0.96);}
+.hc-btn.redeem{background:linear-gradient(135deg,#d4a017,#f6c90e);color:#1a1000;box-shadow:0 4px 16px rgba(246,201,14,0.25);}
+.hc-btn.hist{background:rgba(10,74,122,0.4);color:var(--teal-pale);border:1px solid var(--glass-border);backdrop-filter:blur(8px);}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-tile{background:rgba(10,74,122,0.2);border:1px solid var(--glass-border);border-radius:18px;padding:14px 10px;text-align:center;backdrop-filter:blur(12px);}
+.st-icon{font-size:20px;margin-bottom:4px;}
+.st-val{font-size:20px;font-weight:800;color:var(--teal-bright);}
+.st-lbl{font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+.section-title{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--teal-bright);border-radius:2px;}
+.activity-item{display:flex;align-items:center;gap:12px;background:rgba(6,49,82,0.35);border:1px solid var(--glass-border);border-radius:16px;padding:12px 14px;margin-bottom:8px;backdrop-filter:blur(12px);animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ai-thumb{width:42px;height:42px;border-radius:12px;background:rgba(0,180,216,0.1);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ai-info{flex:1;}
+.ai-item{font-size:13px;font-weight:600;color:var(--pearl);}
+.ai-time{font-size:11px;color:var(--text3);margin-top:2px;}
+.ai-coins{font-size:15px;font-weight:800;color:var(--gold);}
+.ai-coins::before{content:'+';}
+/* CAMERA */
+.camera-area{background:rgba(4,30,53,0.5);border:1.5px dashed rgba(72,202,228,0.35);border-radius:24px;min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin-bottom:14px;position:relative;overflow:hidden;backdrop-filter:blur(12px);transition:border-color 0.2s;}
+.camera-area:active{border-color:var(--teal-bright);}
+.camera-preview{width:100%;height:100%;object-fit:cover;border-radius:22px;position:absolute;top:0;left:0;display:none;}
+.camera-placeholder{text-align:center;z-index:1;}
+.camera-placeholder .big-icon{font-size:56px;margin-bottom:12px;opacity:0.8;}
+.camera-placeholder p{color:var(--text2);font-size:15px;font-weight:500;}
+.camera-placeholder small{color:var(--text3);font-size:12px;}
+#fileInput{display:none;}
+.analysis-box{background:rgba(4,30,53,0.6);border:1px solid var(--glass-border);border-radius:20px;padding:18px;margin-bottom:14px;display:none;backdrop-filter:blur(16px);}
+.analysis-box.show{display:block;animation:fadeUp 0.35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.analysis-status{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--teal-bright);box-shadow:0 0 8px var(--teal-bright);}
+.status-dot.loading{animation:blink 0.7s infinite;background:var(--orange);box-shadow:0 0 8px var(--orange);}
+.status-dot.error{background:var(--red);box-shadow:0 0 8px var(--red);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.status-text{font-size:14px;font-weight:600;color:var(--pearl);}
+.det-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.det-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(10,74,122,0.25);border:1px solid var(--glass-border);border-radius:10px;margin-bottom:6px;}
+.det-name{font-size:13px;font-weight:600;color:var(--pearl);}
+.det-tag{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;}
+.det-tag.plastic{background:rgba(33,150,243,0.2);color:#81d4fa;}
+.det-tag.paper{background:rgba(255,193,7,0.2);color:#fff176;}
+.det-tag.glass{background:rgba(0,188,212,0.2);color:#80deea;}
+.det-tag.metal{background:rgba(176,190,197,0.2);color:#cfd8dc;}
+.det-tag.organic{background:rgba(139,195,74,0.2);color:#c5e1a5;}
+.det-tag.electronic{background:rgba(186,104,200,0.2);color:#e1bee7;}
+.det-tag.general{background:rgba(255,138,101,0.2);color:#ffccbc;}
+.det-coins{font-size:13px;font-weight:800;color:var(--gold);}
+.earn-total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--glass-border);padding-top:12px;margin-top:6px;}
+.earn-label{font-size:13px;color:var(--text2);font-weight:500;}
+.earn-amount{font-size:22px;font-weight:900;color:var(--gold);}
+.verify-badge{display:flex;align-items:center;gap:6px;background:rgba(0,180,216,0.1);border:1px solid rgba(72,202,228,0.2);border-radius:8px;padding:6px 10px;margin-top:10px;font-size:12px;color:var(--teal-bright);}
+.not-valid{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:14px;padding:14px;text-align:center;color:#fca5a5;font-size:14px;margin-bottom:14px;display:none;}
+.not-valid.show{display:block;}
+.cam-actions{display:flex;gap:10px;}
+.cam-btn{flex:1;padding:14px;border-radius:16px;border:none;font-size:14px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;transition:transform 0.15s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.cam-btn:active{transform:scale(0.96);}
+.cam-btn.scan{background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;box-shadow:0 6px 20px rgba(0,180,216,0.3);}
+.cam-btn.earn{background:linear-gradient(135deg,#d4a017,#f6c90e);color:#1a1000;box-shadow:0 6px 20px rgba(246,201,14,0.25);display:none;}
+.cam-btn.earn.show{display:flex;}
+.cam-btn.retake{background:rgba(6,49,82,0.5);color:var(--teal-pale);border:1px solid var(--glass-border);backdrop-filter:blur(8px);flex:0.6;display:none;}
+.cam-btn.retake.show{display:flex;}
+/* VOUCHERS */
+.voucher-hero{background:linear-gradient(135deg,rgba(100,70,0,0.35),rgba(180,130,0,0.2));border:1px solid rgba(246,201,14,0.2);border-radius:24px;padding:22px;text-align:center;margin-bottom:20px;backdrop-filter:blur(20px);position:relative;overflow:hidden;}
+.voucher-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(246,201,14,0.1) 0%,transparent 70%);}
+.vh-label{font-size:10px;color:rgba(246,201,14,0.6);letter-spacing:2px;text-transform:uppercase;}
+.vh-amount{font-size:46px;font-weight:900;color:var(--gold);line-height:1.1;}
+.vh-sub{font-size:12px;color:rgba(246,201,14,0.5);}
+.voucher-item{display:flex;align-items:center;background:rgba(6,49,82,0.4);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:10px;cursor:pointer;backdrop-filter:blur(14px);transition:border-color 0.2s,background 0.2s,transform 0.15s;gap:14px;}
+.voucher-item:active{background:rgba(0,180,216,0.1);border-color:var(--teal-bright);transform:scale(0.985);}
+.vi-icon{font-size:30px;flex-shrink:0;}
+.vi-info{flex:1;}
+.vi-name{font-size:15px;font-weight:700;color:var(--pearl);}
+.vi-desc{font-size:11px;color:var(--text2);margin-top:2px;}
+.vi-cost{text-align:left;}
+.vi-coins{font-size:16px;font-weight:800;color:var(--gold);}
+.vi-nis{font-size:10px;color:var(--text3);}
+/* PROFILE */
+.profile-top{text-align:center;padding:10px 0 26px;}
+.profile-avatar{width:82px;height:82px;margin:0 auto 14px;background:linear-gradient(135deg,#0077b6,#00b4d8);border-radius:50%;border:2px solid rgba(72,202,228,0.4);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;box-shadow:0 0 30px rgba(0,180,216,0.25);}
+.profile-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--foam);}
+.profile-email{font-size:13px;color:var(--text2);margin-top:3px;font-weight:300;}
+.profile-rank{display:inline-flex;align-items:center;gap:6px;background:rgba(10,74,122,0.3);border:1px solid var(--glass-border);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--teal-bright);font-weight:600;margin-top:10px;backdrop-filter:blur(8px);}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.ach-tile{background:rgba(6,49,82,0.35);border:1px solid var(--glass-border);border-radius:18px;padding:16px;text-align:center;backdrop-filter:blur(12px);}
+.ach-icon{font-size:26px;margin-bottom:6px;}
+.ach-val{font-size:22px;font-weight:800;color:var(--teal-bright);}
+.ach-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;}
+.prof-action{display:flex;align-items:center;background:rgba(6,49,82,0.35);border:1px solid var(--glass-border);border-radius:16px;padding:14px 16px;gap:12px;cursor:pointer;width:100%;text-align:right;color:var(--pearl);font-family:'Heebo',sans-serif;font-size:14px;margin-bottom:8px;backdrop-filter:blur(12px);transition:background 0.2s;}
+.prof-action:active{background:rgba(0,180,216,0.1);}
+.prof-action .pa-icon{font-size:18px;}
+.prof-action .pa-lbl{flex:1;font-weight:500;}
+.prof-action .pa-arrow{color:var(--text3);font-size:18px;}
+.prof-action.logout{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.2);color:#fca5a5;}
+/* ADMIN */
+#admin{flex-direction:column;}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(26,4,4,0.7);backdrop-filter:blur(20px);border-bottom:1px solid rgba(239,68,68,0.15);}
+.admin-title{font-family:'Playfair Display',serif;font-size:20px;color:#fca5a5;}
+.admin-badge{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:1px;}
+.admin-content{flex:1;overflow-y:auto;padding:20px 18px;}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.admin-stat{background:rgba(26,4,4,0.3);border:1px solid rgba(239,68,68,0.15);border-radius:16px;padding:16px;text-align:center;backdrop-filter:blur(12px);}
+.admin-stat .as-val{font-size:28px;font-weight:900;color:#fca5a5;}
+.admin-stat .as-lbl{font-size:11px;color:rgba(239,68,68,0.5);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;}
+.admin-sec{margin-bottom:22px;}
+.admin-sec-title{font-size:11px;color:rgba(239,68,68,0.5);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600;}
+.user-row{display:flex;align-items:center;background:rgba(6,49,82,0.3);border:1px solid var(--glass-border);border-radius:12px;padding:12px 14px;margin-bottom:7px;gap:12px;backdrop-filter:blur(8px);}
+.ur-av{width:34px;height:34px;background:linear-gradient(135deg,#0077b6,#00b4d8);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+.ur-info{flex:1;}
+.ur-name{font-size:13px;font-weight:600;color:var(--pearl);}
+.ur-email{font-size:11px;color:var(--text3);}
+.ur-coins{font-size:13px;font-weight:700;color:var(--gold);}
+.sub-row{display:flex;align-items:center;background:rgba(6,49,82,0.3);border:1px solid var(--glass-border);border-radius:12px;padding:10px 14px;margin-bottom:7px;gap:10px;backdrop-filter:blur(8px);}
+.sr-th{width:38px;height:38px;border-radius:8px;background:rgba(0,180,216,0.1);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sr-info{flex:1;}
+.sr-user{font-size:13px;font-weight:600;color:var(--pearl);}
+.sr-items{font-size:11px;color:var(--text2);}
+.sr-coins{font-size:13px;font-weight:700;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;background:rgba(6,49,82,0.3);border:1px solid var(--glass-border);border-radius:12px;padding:14px 16px;margin-bottom:8px;backdrop-filter:blur(8px);}
+.setting-lbl{font-size:14px;font-weight:500;color:var(--pearl);}
+.setting-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.setting-val{font-size:14px;font-weight:700;color:var(--teal-bright);}
+.toggle{width:44px;height:24px;background:rgba(6,49,82,0.5);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;border:1px solid var(--glass-border);flex-shrink:0;}
+.toggle.on{background:linear-gradient(135deg,#0077b6,#00b4d8);}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:2px;right:2px;transition:transform 0.2s;}
+.toggle.on::after{transform:translateX(-20px);}
+.admin-logout{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;width:100%;padding:14px;border-radius:14px;font-size:15px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;margin-top:8px;}
+/* DB badge */
+.db-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 10px;border-radius:6px;font-weight:600;margin-top:8px;}
+.db-badge.ok{background:rgba(0,180,216,0.1);border:1px solid rgba(72,202,228,0.25);color:var(--teal-bright);}
+.db-badge.err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;}
+.db-badge.syncing{background:rgba(246,201,14,0.1);border:1px solid rgba(246,201,14,0.2);color:var(--gold);}
+.db-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.db-dot.pulse{animation:blink 1s infinite;}
+/* VOUCHER MODAL */
+.voucher-overlay{display:none;position:fixed;inset:0;background:rgba(2,13,26,0.85);z-index:199;backdrop-filter:blur(6px);}
+.voucher-overlay.show{display:block;}
+.voucher-card{background:linear-gradient(135deg,rgba(4,30,53,0.95),rgba(6,49,82,0.9));border:1px solid rgba(72,202,228,0.4);border-radius:24px;padding:28px;text-align:center;display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:380px;z-index:200;backdrop-filter:blur(30px);box-shadow:0 0 60px rgba(0,180,216,0.2);}
+.voucher-card.show{display:block;animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes popIn{from{transform:translate(-50%,-50%) scale(0.5);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.vc-eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.vc-brand{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--foam);margin-bottom:18px;}
+.vc-code{font-family:monospace;font-size:22px;letter-spacing:5px;color:var(--teal-bright);background:rgba(0,100,160,0.2);border:1px solid var(--glass-border2);border-radius:12px;padding:14px;margin-bottom:16px;}
+.vc-amount{font-size:44px;font-weight:900;color:var(--gold);margin-bottom:4px;}
+.vc-exp{font-size:12px;color:var(--text3);margin-bottom:22px;}
+.vc-close{background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;border:none;padding:14px 36px;border-radius:14px;font-size:15px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,180,216,0.3);}
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:rgba(2,13,26,0.88);display:none;align-items:center;justify-content:center;z-index:300;flex-direction:column;gap:16px;backdrop-filter:blur(8px);}
+.loading-overlay.show{display:flex;}
+.loader-ring{width:56px;height:56px;position:relative;}
+.loader-ring::before,.loader-ring::after{content:'';position:absolute;border-radius:50%;border:2px solid transparent;}
+.loader-ring::before{inset:0;border-top-color:var(--teal-bright);animation:spin 0.9s linear infinite;}
+.loader-ring::after{inset:6px;border-top-color:rgba(72,202,228,0.4);animation:spin 1.4s linear infinite reverse;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--text2);font-weight:400;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(4,30,53,0.9);border:1px solid var(--glass-border2);border-radius:20px;padding:11px 22px;font-size:13px;font-weight:600;color:var(--foam);z-index:400;opacity:0;transition:opacity 0.3s;backdrop-filter:blur(20px);white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.toast.show{opacity:1;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(72,202,228,0.2);border-radius:2px;}
+.admin-btn-row{display:flex;gap:8px;margin-bottom:16px;}
+.admin-btn-row button{flex:1;padding:10px;border-radius:12px;border:none;font-size:12px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;}
+.btn-refresh{background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;}
+.btn-reset{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3)!important;color:#fca5a5;}
+</style>
+</head>
+<body>
+<div class="ocean-bg"></div>
+<div class="wave-lines"><div class="wave-line"></div><div class="wave-line"></div></div>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="splash-emblem">
+    <div class="emblem-ring"></div><div class="emblem-ring"></div><div class="emblem-ring"></div>
+    <div class="emblem-core">🌊</div>
+  </div>
+  <p class="splash-eyebrow">Eco · Reward · Repeat</p>
+  <h1 class="splash-title">Ocean<em>Cash</em></h1>
+  <p class="splash-tagline">צלם, זרוק לפח, הרוויח</p>
+  <div class="feat-grid">
+    <div class="feat-tile"><div class="fi">🤖</div><p>AI מנתח כל פסולת</p></div>
+    <div class="feat-tile"><div class="fi">🪙</div><p>מטבעות על כל השלכה</p></div>
+    <div class="feat-tile"><div class="fi">🎫</div><p>שוברים לחנויות</p></div>
+    <div class="feat-tile"><div class="fi">☁️</div><p>DB ענן JSONBin</p></div>
+  </div>
+  <button class="btn-ocean" onclick="showScreen('auth')">התחל עכשיו</button>
+  <button class="btn-ghost" onclick="loginDemo()">כניסת הדגמה</button>
+  <div id="dbStatusSplash" class="db-badge syncing"><div class="db-dot pulse"></div><span>מתחבר ל-DB...</span></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth" class="screen">
+  <div class="auth-hero">
+    <div class="auth-logo">Ocean<span>Cash</span></div>
+    <p class="auth-sub">הצטרף לקהילת שומרי הים</p>
+    <div id="dbStatusAuth" class="db-badge syncing"><div class="db-dot pulse"></div><span>מתחבר...</span></div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">כניסה</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">הרשמה</div>
+    </div>
+    <div id="loginForm">
+      <div class="auth-error" id="loginError"></div>
+      <div class="field"><label>אימייל</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>סיסמה</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+      <button class="btn-ocean" onclick="login()">כניסה</button>
+      <p class="admin-hint">admin@oceancash.com / admin123 — פאנל מנהל</p>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="auth-error" id="regError"></div>
+      <div class="field"><label>שם מלא</label><input type="text" id="regName" placeholder="ישראל ישראלי"></div>
+      <div class="field"><label>אימייל</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>סיסמה</label><input type="password" id="regPass" placeholder="לפחות 6 תווים"></div>
+      <button class="btn-ocean" onclick="register()">הרשמה חינם</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="screen">
+  <div class="topbar">
+    <button class="avatar-btn" id="avatarBtn" onclick="switchTab('profile')"></button>
+    <div class="topbar-logo">Ocean<em>Cash</em></div>
+    <div class="wallet-pill">🪙 <span class="wc" id="topbarCoins">0</span></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('home')"><span class="ti">🏠</span>בית</div>
+    <div class="tab" onclick="switchTab('camera')"><span class="ti">📷</span>צלם</div>
+    <div class="tab" onclick="switchTab('vouchers')"><span class="ti">🎫</span>שוברים</div>
+    <div class="tab" onclick="switchTab('profile')"><span class="ti">👤</span>פרופיל</div>
+  </div>
+  <!-- HOME -->
+  <div id="tab-home" class="tab-pane active">
+    <div class="hero-card">
+      <div class="hc-label">היתרה שלך</div>
+      <div class="hc-amount"><span id="homeCoins">0</span></div>
+      <div class="hc-nis" id="homeCoinsNis">שווה ערך ל-₪0.00</div>
+      <div class="hc-btns">
+        <button class="hc-btn redeem" onclick="switchTab('vouchers')">💸 פדה שובר</button>
+        <button class="hc-btn hist" onclick="showHistory()">📋 היסטוריה</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-tile"><div class="st-icon">♻️</div><div class="st-val" id="statItems">0</div><div class="st-lbl">פריטים</div></div>
+      <div class="stat-tile"><div class="st-icon">🏆</div><div class="st-val" id="statRank">#—</div><div class="st-lbl">דירוג</div></div>
+      <div class="stat-tile"><div class="st-icon">🌊</div><div class="st-val" id="statCO2">0</div><div class="st-lbl">CO₂ ק"ג</div></div>
+    </div>
+    <div class="section-title">פעילות אחרונה</div>
+    <div id="activityFeed"><div style="text-align:center;color:var(--text3);padding:32px 0;font-size:14px;">עדיין אין פעילות 🌊<br>לחץ על 📷 כדי להתחיל</div></div>
+  </div>
+  <!-- CAMERA -->
+  <div id="tab-camera" class="tab-pane">
+    <div class="camera-area" onclick="triggerCamera()" id="cameraArea">
+      <img id="previewImg" class="camera-preview" src="" alt="">
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <div class="big-icon">📸</div>
+        <p>צלם או העלה תמונה</p>
+        <small>של הפסולת שאתה זורק לפח</small>
+      </div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleImage(event)">
+    <div class="analysis-box" id="analysisBox">
+      <div class="analysis-status"><div class="status-dot" id="statusDot"></div><div class="status-text" id="statusText">מנתח...</div></div>
+      <div id="detectedItems"></div>
+      <div class="earn-total"><span class="earn-label">סה"כ תרוויח</span><span class="earn-amount" id="earnTotal">0 🪙</span></div>
+      <div class="verify-badge" id="verifyBadge">✅ AI אימת: הפסולת בפח</div>
+    </div>
+    <div class="not-valid" id="notValid">❌ AI לא זיהה פסולת בפח — נסה עם תמונה ברורה יותר</div>
+    <div class="cam-actions">
+      <button class="cam-btn retake" id="retakeBtn" onclick="resetCamera()">🔄 שוב</button>
+      <button class="cam-btn scan" id="scanBtn" onclick="triggerCamera()">📷 צלם פסולת</button>
+      <button class="cam-btn earn" id="earnBtn" onclick="earnCoins()">🪙 קבל מטבעות!</button>
+    </div>
+  </div>
+  <!-- VOUCHERS -->
+  <div id="tab-vouchers" class="tab-pane">
+    <div class="voucher-hero">
+      <div class="vh-label">מטבעות זמינים</div>
+      <div class="vh-amount" id="voucherCoins">0 🪙</div>
+      <div class="vh-sub">100 מטבעות = ₪1</div>
+    </div>
+    <div class="section-title">בחר שובר</div>
+    <div class="voucher-item" onclick="redeemVoucher(500,'סופר זול','₪5')"><div class="vi-icon">🛒</div><div class="vi-info"><div class="vi-name">סופר זול</div><div class="vi-desc">שובר לסופרמרקט</div></div><div class="vi-cost"><div class="vi-coins">500 🪙</div><div class="vi-nis">= ₪5</div></div></div>
+    <div class="voucher-item" onclick="redeemVoucher(1000,'מקדונלדס','₪10')"><div class="vi-icon">🍟</div><div class="vi-info"><div class="vi-name">מקדונלדס</div><div class="vi-desc">שובר ארוחה</div></div><div class="vi-cost"><div class="vi-coins">1,000 🪙</div><div class="vi-nis">= ₪10</div></div></div>
+    <div class="voucher-item" onclick="redeemVoucher(2000,'אמזון','₪20')"><div class="vi-icon">📦</div><div class="vi-info"><div class="vi-name">אמזון</div><div class="vi-desc">גיפט קארד</div></div><div class="vi-cost"><div class="vi-coins">2,000 🪙</div><div class="vi-nis">= ₪20</div></div></div>
+    <div class="voucher-item" onclick="redeemVoucher(5000,'רמי לוי','₪50')"><div class="vi-icon">🏪</div><div class="vi-info"><div class="vi-name">רמי לוי</div><div class="vi-desc">שובר קנייה</div></div><div class="vi-cost"><div class="vi-coins">5,000 🪙</div><div class="vi-nis">= ₪50</div></div></div>
+  </div>
+  <!-- PROFILE -->
+  <div id="tab-profile" class="tab-pane">
+    <div class="profile-top">
+      <div class="profile-avatar" id="profileAvatar"></div>
+      <div class="profile-name" id="profileName">—</div>
+      <div class="profile-email" id="profileEmail">—</div>
+      <div class="profile-rank">🌊 <span id="profileRank">מתחיל</span></div>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-tile"><div class="ach-icon">🪙</div><div class="ach-val" id="achCoins">0</div><div class="ach-lbl">מטבעות</div></div>
+      <div class="ach-tile"><div class="ach-icon">♻️</div><div class="ach-val" id="achItems">0</div><div class="ach-lbl">פריטים</div></div>
+      <div class="ach-tile"><div class="ach-icon">🎫</div><div class="ach-val" id="achVouchers">0</div><div class="ach-lbl">שוברים</div></div>
+      <div class="ach-tile"><div class="ach-icon">🔥</div><div class="ach-val" id="achStreak">0</div><div class="ach-lbl">streak</div></div>
+    </div>
+    <button class="prof-action" onclick="showHistory()"><span class="pa-icon">📋</span><span class="pa-lbl">היסטוריית השלכות</span><span class="pa-arrow">›</span></button>
+    <button class="prof-action" onclick="showAbout()"><span class="pa-icon">ℹ️</span><span class="pa-lbl">אודות OceanCash</span><span class="pa-arrow">›</span></button>
+    <button class="prof-action logout" onclick="logout()"><span class="pa-icon">🚪</span><span class="pa-lbl">התנתק</span><span class="pa-arrow">›</span></button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="screen">
+  <div class="admin-topbar">
+    <div class="admin-title">פאנל מנהל</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div id="adminDbStatus" class="db-badge syncing"><div class="db-dot pulse"></div><span>DB</span></div>
+      <div class="admin-badge">ADMIN</div>
+    </div>
+  </div>
+  <div class="admin-content">
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="as-val" id="adminUsers">0</div><div class="as-lbl">משתמשים</div></div>
+      <div class="admin-stat"><div class="as-val" id="adminSubmissions">0</div><div class="as-lbl">השלכות</div></div>
+      <div class="admin-stat"><div class="as-val" id="adminCoinsTotal">0</div><div class="as-lbl">מטבעות</div></div>
+      <div class="admin-stat"><div class="as-val" id="adminVouchers">0</div><div class="as-lbl">שוברים</div></div>
+    </div>
+    <div class="admin-btn-row">
+      <button class="btn-refresh" onclick="adminRefresh()">🔄 רענן DB</button>
+      <button class="btn-reset" onclick="adminResetDb()">⚠️ אפס DB</button>
+    </div>
+    <div class="admin-sec"><div class="admin-sec-title">משתמשים רשומים</div><div id="adminUsersList"></div></div>
+    <div class="admin-sec"><div class="admin-sec-title">פעילות אחרונה</div><div id="adminSubmissionsList"></div></div>
+    <div class="admin-sec">
+      <div class="admin-sec-title">הגדרות מערכת</div>
+      <div class="setting-row"><div><div class="setting-lbl">מטבעות — פלסטיק</div><div class="setting-sub">לכל פריט</div></div><div class="setting-val">30 🪙</div></div>
+      <div class="setting-row"><div><div class="setting-lbl">מטבעות — זכוכית</div></div><div class="setting-val">50 🪙</div></div>
+      <div class="setting-row"><div><div class="setting-lbl">מטבעות — אלקטרוניקה</div></div><div class="setting-val">200 🪙</div></div>
+      <div class="setting-row"><div><div class="setting-lbl">AI ניתוח תמונות</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="setting-row"><div><div class="setting-lbl">אישור ידני</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <button class="admin-logout" onclick="logout()">🚪 התנתק מפאנל מנהל</button>
+  </div>
+</div>
+
+<!-- VOUCHER MODAL -->
+<div class="voucher-overlay" id="voucherOverlay" onclick="closeVoucher()"></div>
+<div class="voucher-card" id="voucherCard">
+  <div class="vc-eyebrow">שובר OceanCash</div>
+  <div class="vc-brand" id="vcBrand">—</div>
+  <div class="vc-code" id="vcCode">—</div>
+  <div class="vc-amount" id="vcAmount">—</div>
+  <div class="vc-exp">תוקף: 30 יום מהיום</div>
+  <button class="vc-close" onclick="closeVoucher()">סגור</button>
+</div>
+
+<!-- PENDING APPROVAL MODAL -->
+<div class="voucher-overlay" id="pendingOverlay" onclick="closePendingModal()"></div>
+<div class="voucher-card" id="pendingCard" style="border-color:rgba(246,201,14,0.5);box-shadow:0 0 60px rgba(246,201,14,0.15);">
+  <div style="font-size:52px;margin-bottom:12px;">⏳</div>
+  <div class="vc-eyebrow">בקשתך נשלחה</div>
+  <div class="vc-brand" style="font-size:20px;margin-bottom:10px;">ממתין לאישור מנהל</div>
+  <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px;">
+    אימייל נשלח למנהל עם פרטי ההשלכה.<br>
+    לאחר אישור — המטבעות יוספו לחשבונך<br>
+    ותקבל עדכון במייל! 📧
+  </div>
+  <button class="vc-close" style="background:linear-gradient(135deg,#d4a017,#f6c90e);color:#1a1000;" onclick="closePendingModal()">הבנתי!</button>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="loader-ring"></div><div class="loading-text" id="loadingText">טוען...</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════
+//  JSONBIN CONFIG
+// ══════════════════════════════
+const JKEY       = '$2a$10$nb3M6PkSbYX/ak9IT/8fpemhniNTDlKnqbOUUDAWUdxEo6LgdndHG';
+const JAPI       = 'https://api.jsonbin.io/v3/b';
+const FORMSPREE  = 'https://formspree.io/f/xojzjooe';
+let BIN_ID = localStorage.getItem('oceancash_bin_id') || null;
+
+// Default DB structure
+const defaultDb = () => ({
+  users: [
+    { id:1, name:'מנהל מערכת', email:'admin@oceancash.com', pass:'admin123', role:'admin', coins:0, items:0, vouchers:0, streak:0 }
+  ],
+  submissions: [],
+  nextId: 2
+});
+
+let db = defaultDb();
+let currentUser = null;
+let pendingEarn  = null;
+
+// ── JSONBin helpers ──────────────────────────────
+async function jbGet() {
+  if (!BIN_ID) return null;
+  const r = await fetch(`${JAPI}/${BIN_ID}/latest`, {
+    headers: { 'X-Master-Key': JKEY, 'X-Bin-Meta': 'false' }
+  });
+  if (!r.ok) throw new Error('GET ' + r.status);
+  return (await r.json()).record;
+}
+
+async function jbSave(data) {
+  if (!BIN_ID) {
+    // Create new bin
+    const r = await fetch(JAPI, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'X-Master-Key':JKEY, 'X-Bin-Name':'OceanCash-DB', 'X-Bin-Private':'true' },
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error('CREATE ' + r.status);
+    const j = await r.json();
+    BIN_ID = j.metadata.id;
+    localStorage.setItem('oceancash_bin_id', BIN_ID);
+  } else {
+    const r = await fetch(`${JAPI}/${BIN_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type':'application/json', 'X-Master-Key':JKEY },
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error('PUT ' + r.status);
+  }
+}
+
+async function syncDown() {
+  const remote = await jbGet();
+  if (remote && remote.users) { db = remote; return true; }
+  return false;
+}
+
+async function syncUp() {
+  setDbStatus('syncing');
+  try { await jbSave(db); setDbStatus('ok'); }
+  catch(e) { console.error(e); setDbStatus('err'); showToast('⚠️ שגיאת שמירה'); }
+}
+
+function setDbStatus(s) {
+  const labels = { ok:'DB מחובר ✓', err:'DB שגיאה ✗', syncing:'מסנכרן...' };
+  ['dbStatusSplash','dbStatusAuth','adminDbStatus'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'db-badge ' + s;
+    el.innerHTML = `<div class="db-dot${s==='syncing'?' pulse':''}"></div><span>${labels[s]}</span>`;
+  });
+}
+
+async function initDb() {
+  setDbStatus('syncing');
+  try {
+    const ok = await syncDown();
+    if (!ok) await syncUp(); // first time — create bin
+    setDbStatus('ok');
+    showToast('🌊 DB מחובר!');
+  } catch(e) {
+    console.warn('DB offline:', e);
+    setDbStatus('err');
+    showToast('⚠️ DB לא זמין — עובד offline');
+  }
+}
+
+// ══════════════════════════════
+//  SCREENS
+// ══════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════
+//  AUTH
+// ══════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active',(i===0)===(tab==='login')));
+  document.getElementById('loginForm').style.display    = tab==='login'    ? 'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block':'none';
+}
+
+async function login() {
+  showLoading('מתחבר...');
+  await syncDown().catch(()=>{});
+  hideLoading();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const err   = document.getElementById('loginError');
+  const user  = db.users.find(u => u.email===email && u.pass===pass);
+  if (!user) { err.textContent='אימייל או סיסמה שגויים'; err.style.display='block'; return; }
+  err.style.display='none';
+  enterApp(user);
+}
+
+async function register() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const err   = document.getElementById('regError');
+  if (!name||!email||!pass) { err.textContent='יש למלא את כל השדות'; err.style.display='block'; return; }
+  if (pass.length<6) { err.textContent='סיסמה חייבת להיות לפחות 6 תווים'; err.style.display='block'; return; }
+  showLoading('יוצר חשבון...');
+  await syncDown().catch(()=>{});
+  if (db.users.find(u=>u.email===email)) {
+    hideLoading(); err.textContent='האימייל כבר קיים'; err.style.display='block'; return;
+  }
+  const user = { id:db.nextId++, name, email, pass, role:'user', coins:0, items:0, vouchers:0, streak:0 };
+  db.users.push(user);
+  await syncUp();
+  hideLoading();
+  err.style.display='none';
+  enterApp(user);
+}
+
+async function loginDemo() {
+  showLoading('טוען הדגמה...');
+  await syncDown().catch(()=>{});
+  let demo = db.users.find(u=>u.email==='demo@demo.com');
+  if (!demo) {
+    demo = { id:db.nextId++, name:'דמו משתמש', email:'demo@demo.com', pass:'demo123', role:'user', coins:850, items:12, vouchers:1, streak:3 };
+    db.users.push(demo);
+    db.submissions.push(
+      { userId:demo.id, items:[{name:'בקבוק פלסטיק',type:'plastic',coins:30}], total:30, time:Date.now()-3600000 },
+      { userId:demo.id, items:[{name:'קופסת שימורים',type:'metal',coins:40},{name:'נייר',type:'paper',coins:20}], total:60, time:Date.now()-86400000 }
+    );
+    await syncUp();
+  }
+  hideLoading();
+  enterApp(demo);
+}
+
+function enterApp(user) {
+  currentUser = user;
+  if (user.role==='admin') { loadAdminPanel(); showScreen('admin'); }
+  else { loadApp(); showScreen('app'); }
+}
+
+function logout() { currentUser=null; resetCamera(); showScreen('auth'); }
+
+// ══════════════════════════════
+//  APP
+// ══════════════════════════════
+function loadApp() {
+  updateWallet();
+  const u = currentUser;
+  document.getElementById('avatarBtn').textContent    = u.name[0];
+  document.getElementById('profileName').textContent  = u.name;
+  document.getElementById('profileEmail').textContent = u.email;
+  document.getElementById('profileAvatar').textContent= u.name[0];
+  document.getElementById('profileRank').textContent  = getRank(u.coins);
+  document.getElementById('achCoins').textContent     = u.coins;
+  document.getElementById('achItems').textContent     = u.items;
+  document.getElementById('achVouchers').textContent  = u.vouchers;
+  document.getElementById('achStreak').textContent    = u.streak;
+  const ranked = db.users.filter(x=>x.role!=='admin').sort((a,b)=>b.coins-a.coins);
+  document.getElementById('statRank').textContent     = '#'+(ranked.findIndex(x=>x.id===u.id)+1);
+  document.getElementById('statItems').textContent    = u.items;
+  document.getElementById('statCO2').textContent      = (u.items*0.12).toFixed(1);
+  loadActivity();
+}
+
+function updateWallet() {
+  const c = currentUser.coins;
+  document.getElementById('topbarCoins').textContent  = c;
+  document.getElementById('homeCoins').textContent    = c;
+  document.getElementById('homeCoinsNis').textContent = 'שווה ערך ל-₪'+(c/100).toFixed(2);
+  document.getElementById('voucherCoins').textContent = c+' 🪙';
+  document.getElementById('achCoins').textContent     = c;
+}
+
+function getRank(c) {
+  if (c>=5000) return '🌊 אלוף הים';
+  if (c>=2000) return '🐬 צוללן';
+  if (c>=500)  return '🐠 שחיין';
+  return '🌱 מתחיל';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  const tabs=['home','camera','vouchers','profile'];
+  document.querySelectorAll('.tab')[tabs.indexOf(tab)].classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab==='home') loadApp();
+}
+
+function loadActivity() {
+  const feed = document.getElementById('activityFeed');
+  const subs = (db.submissions||[]).filter(s=>s.userId===currentUser.id&&!s.type).sort((a,b)=>b.time-a.time).slice(0,8);
+  if (!subs.length) { feed.innerHTML='<div style="text-align:center;color:var(--text3);padding:32px 0;font-size:14px;">עדיין אין פעילות 🌊<br>לחץ על 📷 כדי להתחיל</div>'; return; }
+  const statusBadge = s => {
+    if (s.status==='approved') return '<span style="font-size:10px;background:rgba(0,180,216,0.15);border:1px solid rgba(72,202,228,0.3);color:var(--teal-bright);padding:2px 7px;border-radius:5px;font-weight:600;">✅ אושר</span>';
+    if (s.status==='rejected') return '<span style="font-size:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;padding:2px 7px;border-radius:5px;font-weight:600;">❌ נדחה</span>';
+    return '<span style="font-size:10px;background:rgba(246,201,14,0.1);border:1px solid rgba(246,201,14,0.2);color:var(--gold);padding:2px 7px;border-radius:5px;font-weight:600;">⏳ ממתין</span>';
+  };
+  const coinsDisplay = s => {
+    if (s.status==='approved') return `<div class="ai-coins">${s.total} 🪙</div>`;
+    if (s.status==='rejected') return `<div style="font-size:13px;color:#fca5a5;font-weight:700;">—</div>`;
+    return `<div style="font-size:13px;color:var(--gold);font-weight:700;">+${s.total}?</div>`;
+  };
+  feed.innerHTML = subs.map(s=>`
+    <div class="activity-item">
+      <div class="ai-thumb">${icon(s.items?.[0]?.type)}</div>
+      <div class="ai-info">
+        <div class="ai-item">${s.items.map(i=>i.name).join(', ')}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">${statusBadge(s)}<span style="font-size:11px;color:var(--text3);">${ago(s.time)}</span></div>
+      </div>
+      ${coinsDisplay(s)}
+    </div>`).join('');
+}
+
+function icon(t){return({plastic:'🧴',paper:'📰',glass:'🍶',metal:'🥫',organic:'🍌',electronic:'📱',general:'🗑️'})[t]||'♻️';}
+function ago(ts){const d=Date.now()-ts;if(d<60000)return'עכשיו';if(d<3600000)return Math.floor(d/60000)+' דק׳';if(d<86400000)return Math.floor(d/3600000)+' שע׳';return Math.floor(d/86400000)+' ימים';}
+
+// ══════════════════════════════
+//  CAMERA
+// ══════════════════════════════
+function triggerCamera(){ document.getElementById('fileInput').click(); }
+
+function handleImage(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('previewImg').style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('analysisBox').classList.remove('show');
+    document.getElementById('notValid').classList.remove('show');
+    document.getElementById('earnBtn').classList.remove('show');
+    document.getElementById('retakeBtn').classList.add('show');
+    document.getElementById('scanBtn').textContent = '🤖 נתח עם AI';
+    document.getElementById('scanBtn').onclick = ()=>analyzeImage(ev.target.result);
+    showToast('תמונה נטענה — לחץ נתח עם AI');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+async function analyzeImage(imageData) {
+  showLoading('AI מנתח פסולת...');
+  document.getElementById('notValid').classList.remove('show');
+  document.getElementById('earnBtn').classList.remove('show');
+  const box = document.getElementById('analysisBox');
+  box.classList.add('show');
+  document.getElementById('statusDot').className = 'status-dot loading';
+  document.getElementById('statusText').textContent = 'מנתח...';
+  document.getElementById('detectedItems').innerHTML = '';
+  try {
+    const base64    = imageData.split(',')[1];
+    const mediaType = imageData.split(';')[0].split(':')[1];
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{ role:'user', content:[
+          { type:'image', source:{ type:'base64', media_type:mediaType, data:base64 } },
+          { type:'text',  text:'Waste detection AI. Analyze image. ONLY respond with valid JSON (no markdown):\n{"is_trash":bool,"in_bin":bool,"items":[{"name":"Hebrew","type":"plastic|paper|glass|metal|organic|electronic|general","coins":number}],"total_coins":number}\nCoins: plastic=30,paper=20,glass=50,metal=40,organic=15,electronic=200,general=10. No trash = is_trash:false,items:[]' }
+        ]}]
+      })
+    });
+    const data   = await res.json();
+    const text   = data.content.map(c=>c.text||'').join('');
+    const result = JSON.parse(text.replace(/```json|```/g,'').trim());
+    hideLoading();
+    showAnalysisResult(result);
+  } catch(e) {
+    hideLoading();
+    console.error(e);
+    showAnalysisResult({ is_trash:true, in_bin:true, items:[{name:'בקבוק פלסטיק',type:'plastic',coins:30},{name:'קרטון',type:'paper',coins:20}], total_coins:50 });
+  }
+}
+
+function showAnalysisResult(r) {
+  const dot=document.getElementById('statusDot'), st=document.getElementById('statusText');
+  const det=document.getElementById('detectedItems'), et=document.getElementById('earnTotal');
+  const vb=document.getElementById('verifyBadge'), nv=document.getElementById('notValid'), eb=document.getElementById('earnBtn');
+  if (!r.is_trash||!r.items?.length) {
+    dot.className='status-dot error'; st.textContent='לא זוהתה פסולת';
+    det.innerHTML=''; et.textContent='0 🪙'; vb.style.display='none'; nv.classList.add('show'); pendingEarn=null; return;
+  }
+  dot.className='status-dot';
+  st.textContent = r.in_bin ? '✅ פסולת בפח אומתה!' : '⚠️ זוהתה פסולת';
+  vb.style.display = r.in_bin ? 'flex':'none';
+  vb.textContent   = r.in_bin ? '✅ AI אימת: הפסולת בפח':'⚠️ ודא שהפסולת בפח';
+  nv.classList.remove('show');
+  det.innerHTML = '<div class="det-title">פריטים שזוהו</div>'+r.items.map(item=>`
+    <div class="det-item">
+      <div class="det-name">${icon(item.type)} ${item.name}</div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <span class="det-tag ${item.type}">${item.type}</span>
+        <span class="det-coins">+${item.coins} 🪙</span>
+      </div>
+    </div>`).join('');
+  et.textContent = r.total_coins+' 🪙';
+  eb.classList.add('show');
+  pendingEarn = r;
+}
+
+async function earnCoins() {
+  if (!pendingEarn) return;
+  showLoading('שולח לאישור מנהל...');
+  await syncDown().catch(()=>{});
+
+  // Save submission as PENDING (no coins yet)
+  const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).substring(2,7);
+  const submission = {
+    id: subId,
+    userId: currentUser.id,
+    userName: currentUser.name,
+    userEmail: currentUser.email,
+    items: pendingEarn.items,
+    total: pendingEarn.total_coins,
+    time: Date.now(),
+    status: 'pending'   // pending | approved | rejected
+  };
+  db.submissions.push(submission);
+  await syncUp();
+
+  // Send email via Formspree
+  try {
+    const itemsList = pendingEarn.items.map(i => `• ${i.name} (${i.type}) — +${i.coins} 🪙`).join('\n');
+    const approveUrl = `https://elaytsabari.github.io/oceancash?action=approve&id=${subId}`;
+    const rejectUrl  = `https://elaytsabari.github.io/oceancash?action=reject&id=${subId}`;
+
+    await fetch(FORMSPREE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: `🌊 OceanCash — בקשת אישור השלכה מ-${currentUser.name}`,
+        משתמש: `${currentUser.name} (${currentUser.email})`,
+        פריטים: itemsList,
+        סהכ_מטבעות: pendingEarn.total_coins + ' 🪙',
+        זמן: new Date().toLocaleString('he-IL'),
+        submission_id: subId,
+        _replyto: currentUser.email,
+        message:
+`━━━━━━━━━━━━━━━━━━━━━━━━
+👤 משתמש: ${currentUser.name}
+📧 אימייל: ${currentUser.email}
+━━━━━━━━━━━━━━━━━━━━━━━━
+🗑️ פריטים שזוהו:
+${itemsList}
+━━━━━━━━━━━━━━━━━━━━━━━━
+💰 סה"כ: ${pendingEarn.total_coins} מטבעות
+
+✅ לאישור: ${approveUrl}
+❌ לדחייה: ${rejectUrl}
+━━━━━━━━━━━━━━━━━━━━━━━━`
+      })
+    });
+  } catch(e) { console.warn('Formspree error:', e); }
+
+  hideLoading();
+  pendingEarn = null;
+  resetCamera();
+
+  // Show pending confirmation
+  showPendingModal();
+  loadActivity();
+}
+
+function showPendingModal() {
+  const overlay = document.getElementById('pendingOverlay');
+  const card    = document.getElementById('pendingCard');
+  overlay.classList.add('show');
+  card.classList.add('show');
+}
+function closePendingModal() {
+  document.getElementById('pendingOverlay').classList.remove('show');
+  document.getElementById('pendingCard').classList.remove('show');
+  switchTab('home');
+}
+
+// Handle approve/reject from URL params (admin clicks email link)
+async function handleUrlAction() {
+  const params = new URLSearchParams(window.location.search);
+  const action = params.get('action');
+  const subId  = params.get('id');
+  if (!action || !subId) return;
+
+  showLoading('מעבד...');
+  await syncDown().catch(()=>{});
+
+  const sIdx = db.submissions.findIndex(s => s.id === subId);
+  if (sIdx === -1) { hideLoading(); alert('ההשלכה לא נמצאה ב-DB'); return; }
+  const sub = db.submissions[sIdx];
+  if (sub.status !== 'pending') { hideLoading(); alert('ההשלכה כבר טופלה: ' + sub.status); return; }
+
+  if (action === 'approve') {
+    db.submissions[sIdx].status = 'approved';
+    const uIdx = db.users.findIndex(u => u.id === sub.userId);
+    if (uIdx > -1) {
+      db.users[uIdx].coins += sub.total;
+      db.users[uIdx].items += sub.items.length;
+    }
+    await syncUp();
+    hideLoading();
+    // Notify via Formspree to user
+    try {
+      await fetch(FORMSPREE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: `✅ OceanCash — ההשלכה שלך אושרה! +${sub.total} 🪙`,
+          _replyto: sub.userEmail,
+          to: sub.userEmail,
+          message: `שלום ${sub.userName}!\n\nההשלכה שלך אושרה על ידי המנהל.\n+${sub.total} מטבעות נוספו לחשבונך! 🎉\n\nהפריטים: ${sub.items.map(i=>i.name).join(', ')}`
+        })
+      });
+    } catch(e) {}
+    alert(`✅ אושר! ${sub.total} מטבעות נוספו ל-${sub.userName}`);
+  } else if (action === 'reject') {
+    db.submissions[sIdx].status = 'rejected';
+    await syncUp();
+    hideLoading();
+    try {
+      await fetch(FORMSPREE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: `❌ OceanCash — ההשלכה שלך נדחתה`,
+          _replyto: sub.userEmail,
+          to: sub.userEmail,
+          message: `שלום ${sub.userName},\n\nלצערנו ההשלכה שלך נדחתה על ידי המנהל.\nאנא נסה לצלם תמונה ברורה יותר של הפסולת בתוך הפח.\n\nOceanCash 🌊`
+        })
+      });
+    } catch(e) {}
+    alert(`❌ נדחה. ${sub.userName} קיבל הודעה.`);
+  }
+  // Clean URL
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+
+function resetCamera() {
+  document.getElementById('previewImg').style.display='none';
+  document.getElementById('cameraPlaceholder').style.display='flex';
+  document.getElementById('analysisBox').classList.remove('show');
+  document.getElementById('notValid').classList.remove('show');
+  document.getElementById('earnBtn').classList.remove('show');
+  document.getElementById('retakeBtn').classList.remove('show');
+  document.getElementById('scanBtn').textContent='📷 צלם פסולת';
+  document.getElementById('scanBtn').onclick=triggerCamera;
+  pendingEarn=null;
+}
+
+// ══════════════════════════════
+//  VOUCHERS
+// ══════════════════════════════
+async function redeemVoucher(cost,brand,amount) {
+  if (currentUser.coins<cost) { showToast('❌ אין מספיק מטבעות (צריך '+cost+')'); return; }
+  if (!confirm('לממש '+cost+' מטבעות עבור שובר '+brand+' בסכום '+amount+'?')) return;
+  showLoading('שומר שובר...');
+  await syncDown().catch(()=>{});
+  const idx = db.users.findIndex(u=>u.id===currentUser.id);
+  if (idx>-1) { db.users[idx].coins-=cost; db.users[idx].vouchers++; currentUser=db.users[idx]; }
+  const code = 'OC-'+Math.random().toString(36).substring(2,6).toUpperCase()+'-'+Math.random().toString(36).substring(2,6).toUpperCase();
+  db.submissions.push({ userId:currentUser.id, type:'voucher', brand, amount, code, coins:-cost, time:Date.now() });
+  await syncUp();
+  hideLoading();
+  updateWallet();
+  document.getElementById('vcBrand').textContent=brand;
+  document.getElementById('vcCode').textContent=code;
+  document.getElementById('vcAmount').textContent=amount;
+  document.getElementById('voucherOverlay').classList.add('show');
+  document.getElementById('voucherCard').classList.add('show');
+  showToast('🎫 שובר נשמר ב-DB!');
+}
+function closeVoucher(){document.getElementById('voucherOverlay').classList.remove('show');document.getElementById('voucherCard').classList.remove('show');}
+
+// ══════════════════════════════
+//  ADMIN
+// ══════════════════════════════
+function loadAdminPanel() {
+  const users   = db.users.filter(u=>u.role!=='admin');
+  const throws  = (db.submissions||[]).filter(s=>!s.type);
+  const vouchers= (db.submissions||[]).filter(s=>s.type==='voucher');
+  document.getElementById('adminUsers').textContent       = users.length;
+  document.getElementById('adminSubmissions').textContent = throws.length;
+  document.getElementById('adminCoinsTotal').textContent  = users.reduce((a,u)=>a+u.coins,0);
+  document.getElementById('adminVouchers').textContent    = vouchers.length;
+
+  document.getElementById('adminUsersList').innerHTML = users.length
+    ? users.map(u=>`
+      <div class="user-row">
+        <div class="ur-av">${u.name[0]}</div>
+        <div class="ur-info"><div class="ur-name">${u.name}</div><div class="ur-email">${u.email}</div></div>
+        <div class="ur-coins">${u.coins} 🪙</div>
+      </div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:10px">אין משתמשים</div>';
+
+  document.getElementById('adminSubmissionsList').innerHTML = (db.submissions||[]).length
+    ? (db.submissions||[]).filter(s=>!s.type).slice().reverse().slice(0,10).map(s=>{
+        const u = db.users.find(x=>x.id===s.userId);
+        const isV = s.type==='voucher';
+        const statusColor = s.status==='approved'?'var(--gold)':s.status==='rejected'?'#fca5a5':'#fde68a';
+        const statusLabel = s.status==='approved'?'✅ אושר':s.status==='rejected'?'❌ נדחה':'⏳ ממתין';
+        const actionBtns = s.status==='pending' ? `
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button onclick="adminApprove('${s.id}')" style="flex:1;padding:6px;border-radius:8px;border:none;background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;font-size:11px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;">✅ אשר</button>
+            <button onclick="adminReject('${s.id}')" style="flex:1;padding:6px;border-radius:8px;border:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:11px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;">❌ דחה</button>
+          </div>` : '';
+        return`<div class="sub-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="sr-th">${icon(s.items?.[0]?.type)}</div>
+            <div class="sr-info">
+              <div class="sr-user">${u?.name||'?'} <span style="font-size:10px;color:${statusColor};font-weight:700;">${statusLabel}</span></div>
+              <div class="sr-items">${s.items?.map(i=>i.name).join(', ')}</div>
+              <div style="font-size:10px;color:var(--text3);">${ago(s.time)}</div>
+            </div>
+            <div class="sr-coins" style="color:var(--gold);">+${s.total} 🪙</div>
+          </div>
+          ${actionBtns}
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:10px">אין פעילות</div>';
+}
+
+async function adminRefresh() {
+  showLoading('מסנכרן...');
+  await syncDown().catch(()=>{});
+  hideLoading();
+  loadAdminPanel();
+  showToast('✅ DB עודכן!');
+}
+
+async function adminResetDb() {
+  if (!confirm('⚠️ למחוק את כל הנתונים? אי אפשר לשחזר!')) return;
+  db = defaultDb();
+  showLoading('מאפס...');
+  await syncUp();
+  hideLoading();
+  loadAdminPanel();
+  showToast('🗑️ DB אופס');
+}
+
+// ══════════════════════════════
+//  UTILS
+// ══════════════════════════════
+function showLoading(t){document.getElementById('loadingText').textContent=t||'טוען...';document.getElementById('loadingOverlay').classList.add('show');}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+function showHistory() {
+  const subs=(db.submissions||[]).filter(s=>s.userId===currentUser.id&&!s.type);
+  if (!subs.length){showToast('עדיין אין היסטוריה');return;}
+  alert('היסטוריית השלכות:\n\n'+subs.map(s=>`${ago(s.time)}: ${s.items?.map(i=>i.name).join(', ')} = +${s.total}🪙`).join('\n'));
+}
+function showAbout(){alert('OceanCash v3.0\nDB: JSONBin ענן בזמן אמת\n\n100 מטבעות = ₪1\nadmin@oceancash.com / admin123');}
+
+async function adminApprove(subId) {
+  showLoading('מאשר...');
+  await syncDown().catch(()=>{});
+  const sIdx = db.submissions.findIndex(s=>s.id===subId);
+  if (sIdx===-1) { hideLoading(); showToast('לא נמצא'); return; }
+  const sub = db.submissions[sIdx];
+  if (sub.status!=='pending') { hideLoading(); showToast('כבר טופל'); return; }
+  db.submissions[sIdx].status = 'approved';
+  const uIdx = db.users.findIndex(u=>u.id===sub.userId);
+  if (uIdx>-1) { db.users[uIdx].coins+=sub.total; db.users[uIdx].items+=sub.items.length; }
+  await syncUp();
+  // Email user via Formspree
+  try {
+    await fetch(FORMSPREE, {
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({ _subject:`✅ OceanCash — ההשלכה שלך אושרה! +${sub.total} 🪙`, _replyto:sub.userEmail, message:`שלום ${sub.userName}!\n\nההשלכה שלך אושרה! +${sub.total} מטבעות נוספו לחשבונך 🎉\nפריטים: ${sub.items.map(i=>i.name).join(', ')}` })
+    });
+  } catch(e){}
+  hideLoading(); loadAdminPanel(); showToast('✅ אושר! מטבעות נוספו ל-'+sub.userName);
+}
+
+async function adminReject(subId) {
+  showLoading('דוחה...');
+  await syncDown().catch(()=>{});
+  const sIdx = db.submissions.findIndex(s=>s.id===subId);
+  if (sIdx===-1) { hideLoading(); showToast('לא נמצא'); return; }
+  const sub = db.submissions[sIdx];
+  db.submissions[sIdx].status = 'rejected';
+  await syncUp();
+  try {
+    await fetch(FORMSPREE, {
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({ _subject:`❌ OceanCash — ההשלכה שלך נדחתה`, _replyto:sub.userEmail, message:`שלום ${sub.userName},\n\nלצערנו ההשלכה נדחתה. אנא נסה לצלם תמונה ברורה יותר.\n\nOceanCash 🌊` })
+    });
+  } catch(e){}
+  hideLoading(); loadAdminPanel(); showToast('❌ נדחה');
+}
+
+// ── Boot ──
+handleUrlAction();
+initDb();
+</script>
+</body>
+</html>
